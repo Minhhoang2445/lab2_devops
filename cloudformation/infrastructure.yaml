@@ -2,11 +2,6 @@ AWSTemplateFormatVersion: "2010-09-09"
 Description: Complete infrastructure matching Terraform configuration - VPC, Security Groups, and EC2 instances
 
 Parameters:
-  ProjectName:
-    Type: String
-    Default: lab_1
-    Description: Project name prefix
-
   VpcCIDR:
     Type: String
     Default: 10.0.0.0/16
@@ -41,9 +36,9 @@ Parameters:
     Description: EC2 instance type
 
   AmiId:
-    Type: String
-    Default: ami-0cff7528ff583bf9a
-    Description: AMI ID for Amazon Linux 2 in us-east-1
+    Type: AWS::SSM::Parameter::Value<AWS::EC2::Image::Id>
+    Default: /aws/service/ami-amazon-linux-latest/amzn2-ami-hvm-x86_64-gp2
+    Description: SSM Parameter for Amazon Linux 2 AMI
 
 Resources:
   # VPC Module Resources
@@ -166,8 +161,6 @@ Resources:
           CidrIp: !Ref MyPublicIP
       SecurityGroupEgress:
         - IpProtocol: -1
-          FromPort: 0
-          ToPort: 0
           CidrIp: 0.0.0.0/0
       Tags:
         - Key: Name
@@ -186,8 +179,6 @@ Resources:
           SourceSecurityGroupId: !Ref PublicSecurityGroup
       SecurityGroupEgress:
         - IpProtocol: -1
-          FromPort: 0
-          ToPort: 0
           CidrIp: 0.0.0.0/0
       Tags:
         - Key: Name
